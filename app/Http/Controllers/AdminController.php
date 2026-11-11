@@ -884,9 +884,15 @@ class AdminController extends Controller
 
     public function updateRecipient(Request $request, string $code): RedirectResponse
     {
+        // 200 = batas aman alamat penerima (Komerce menolak booking di atas
+        // 250 karakter). BE memakai konstanta
+        // KomerceShipmentService::MAX_RECEIVER_ADDRESS_LENGTH dan tetap
+        // memvalidasi ulang - ini cuma supaya pesan errornya muncul di form
+        // tanpa perlu bolak-balik ke API.
         $validated = $request->validate([
             'recipient_name' => ['required', 'string', 'max:255'],
             'recipient_phone' => ['required', 'string', 'max:20'],
+            'address_line' => ['required', 'string', 'max:200'],
         ]);
 
         $order = $this->findOrderByCode($code);
@@ -897,7 +903,7 @@ class AdminController extends Controller
             return redirect()->route('admin.orders.show', $code)->with('error', $exception->getMessage());
         }
 
-        return redirect()->route('admin.orders.show', $code)->with('success', 'Data penerima berhasil diperbarui.');
+        return redirect()->route('admin.orders.show', $code)->with('success', 'Data penerima & alamat kirim berhasil diperbarui.');
     }
 
     public function retryBooking(string $code): RedirectResponse
