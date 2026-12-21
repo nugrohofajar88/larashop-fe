@@ -61,6 +61,7 @@ Route::prefix('admin')->middleware('admin.session')->group(function (): void {
     Route::get('/ai-assistant', [AdminController::class, 'aiAssistant'])->name('admin.ai-assistant');
     Route::post('/ai-assistant/ask', [AdminController::class, 'aiAssistantAsk'])->name('admin.ai-assistant.ask');
     Route::get('/reports/products', [AdminController::class, 'reportProducts'])->name('admin.reports.products');
+    Route::get('/reports/products/export', [AdminController::class, 'reportProductsExport'])->name('admin.reports.products.export');
     Route::get('/reports/shipping', [AdminController::class, 'reportShipping'])->name('admin.reports.shipping');
     Route::get('/reports/stock', [AdminController::class, 'reportStock'])->name('admin.reports.stock');
     Route::get('/reports/customers', [AdminController::class, 'reportCustomers'])->name('admin.reports.customers');
