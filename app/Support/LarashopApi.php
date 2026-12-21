@@ -479,15 +479,17 @@ class LarashopApi
         return $this->requestAsAdmin('GET', '/admin/reports/stock');
     }
 
-    public function adminReportCustomers(?string $month = null): array
+    public function adminReportCustomers(?string $month = null, bool $allTime = false): array
     {
-        return $this->requestAsAdmin('GET', '/admin/reports/customers', ['query' => array_filter(['month' => $month])]);
+        return $this->requestAsAdmin('GET', '/admin/reports/customers', [
+            'query' => array_filter(['month' => $month, 'range' => $allTime ? 'all' : null]),
+        ]);
     }
 
-    public function exportAdminReportCustomers(?string $month = null): array
+    public function exportAdminReportCustomers(?string $month = null, bool $allTime = false): array
     {
         $response = $this->requestRawAsAdmin('GET', '/admin/reports/customers/export', [
-            'query' => array_filter(['month' => $month]),
+            'query' => array_filter(['month' => $month, 'range' => $allTime ? 'all' : null]),
         ]);
 
         return [

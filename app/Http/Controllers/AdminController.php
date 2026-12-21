@@ -149,25 +149,28 @@ class AdminController extends Controller
     public function reportCustomers(Request $request): View
     {
         $month = trim((string) $request->query('month', ''));
-        $result = $this->api->adminReportCustomers($month !== '' ? $month : null);
+        $allTime = $request->query('range') === 'all';
+        $result = $this->api->adminReportCustomers($month !== '' ? $month : null, $allTime);
 
         return view('admin.reports.customers', [
             'customers' => $result['data'] ?? [],
             'meta' => $result['meta'] ?? [],
+            'allTime' => $allTime,
         ]);
     }
 
     public function reportCustomersExport(Request $request)
     {
         $month = trim((string) $request->query('month', ''));
+        $allTime = $request->query('range') === 'all';
 
         try {
-            $export = $this->api->exportAdminReportCustomers($month !== '' ? $month : null);
+            $export = $this->api->exportAdminReportCustomers($month !== '' ? $month : null, $allTime);
         } catch (\Throwable $e) {
             return back()->with('error', 'Gagal export Excel: '.$e->getMessage());
         }
 
-        $filename = 'pelanggan-'.($month !== '' ? $month : now()->format('Y-m')).'.xlsx';
+        $filename = 'pelanggan-'.($allTime ? 'semua-waktu' : ($month !== '' ? $month : now()->format('Y-m'))).'.xlsx';
 
         return response($export['content'], 200, [
             'Content-Type' => $export['content_type'],
