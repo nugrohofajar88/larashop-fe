@@ -139,6 +139,24 @@ class AdminController extends Controller
         ]);
     }
 
+    public function reportCustomersExport(Request $request)
+    {
+        $month = trim((string) $request->query('month', ''));
+
+        try {
+            $export = $this->api->exportAdminReportCustomers($month !== '' ? $month : null);
+        } catch (\Throwable $e) {
+            return back()->with('error', 'Gagal export Excel: '.$e->getMessage());
+        }
+
+        $filename = 'pelanggan-'.($month !== '' ? $month : now()->format('Y-m')).'.xlsx';
+
+        return response($export['content'], 200, [
+            'Content-Type' => $export['content_type'],
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+        ]);
+    }
+
     public function reportResellers(Request $request): View
     {
         $month = trim((string) $request->query('month', ''));

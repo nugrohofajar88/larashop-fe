@@ -472,6 +472,18 @@ class LarashopApi
         return $this->requestAsAdmin('GET', '/admin/reports/customers', ['query' => array_filter(['month' => $month])]);
     }
 
+    public function exportAdminReportCustomers(?string $month = null): array
+    {
+        $response = $this->requestRawAsAdmin('GET', '/admin/reports/customers/export', [
+            'query' => array_filter(['month' => $month]),
+        ]);
+
+        return [
+            'content' => $response->body(),
+            'content_type' => $response->header('Content-Type') ?: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ];
+    }
+
     public function adminReportResellers(?string $month = null): array
     {
         return $this->requestAsAdmin('GET', '/admin/reports/resellers', ['query' => array_filter(['month' => $month])]);

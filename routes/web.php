@@ -64,6 +64,7 @@ Route::prefix('admin')->middleware('admin.session')->group(function (): void {
     Route::get('/reports/shipping', [AdminController::class, 'reportShipping'])->name('admin.reports.shipping');
     Route::get('/reports/stock', [AdminController::class, 'reportStock'])->name('admin.reports.stock');
     Route::get('/reports/customers', [AdminController::class, 'reportCustomers'])->name('admin.reports.customers');
+    Route::get('/reports/customers/export', [AdminController::class, 'reportCustomersExport'])->name('admin.reports.customers.export');
     if (config('features.reseller')) {
         Route::get('/reports/resellers', [AdminController::class, 'reportResellers'])->name('admin.reports.resellers');
     }

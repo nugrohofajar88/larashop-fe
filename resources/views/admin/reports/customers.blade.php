@@ -17,6 +17,10 @@
                     <input type="month" name="month" value="{{ $meta['month'] ?? '' }}" class="mt-1 rounded-2xl border border-stone-200 bg-stone-50 px-4 py-2.5 text-sm text-stone-800 outline-none focus:border-emerald-500 focus:bg-white">
                 </div>
                 <button type="submit" class="rounded-2xl bg-stone-900 px-5 py-3 text-sm font-semibold text-white">Tampilkan</button>
+                <a href="{{ route('admin.reports.customers.export', array_filter(['month' => $meta['month'] ?? null])) }}"
+                    class="rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-3 text-sm font-semibold text-emerald-700 hover:bg-emerald-100">
+                    Download Excel
+                </a>
             </form>
         </div>
 
