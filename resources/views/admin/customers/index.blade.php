@@ -25,7 +25,7 @@
 
                 <form method="GET" action="{{ route('admin.customers.index') }}" class="flex flex-wrap gap-3">
                     <input
-                        type="text"
+                        type="search"
                         name="search"
                         value="{{ $search }}"
                         placeholder="Cari nama, username, kode, atau telepon..."

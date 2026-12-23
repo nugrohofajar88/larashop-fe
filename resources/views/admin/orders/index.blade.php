@@ -29,7 +29,7 @@
 
                 <div class="flex flex-wrap gap-3">
                     <input
-                        type="text"
+                        type="search"
                         name="search"
                         value="{{ $search }}"
                         placeholder="Cari order atau customer..."

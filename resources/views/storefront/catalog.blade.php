@@ -65,7 +65,7 @@
             <div class="relative w-full flex-grow">
                 <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline">search</span>
                 <input
-                    type="text"
+                    type="search"
                     name="search"
                     value="{{ $search }}"
                     placeholder="Cari produk, kategori, atau kebutuhan pertanian..."
