@@ -117,6 +117,17 @@
                                     <div class="flex flex-wrap gap-2">
                                         <a href="{{ route('admin.customers.show', $customer['code']) }}" class="rounded-full border border-stone-300 px-3 py-2 text-xs font-medium text-stone-700">Detail</a>
                                         <a href="{{ route('admin.customers.edit', $customer['code']) }}" class="rounded-full bg-stone-900 px-3 py-2 text-xs font-medium text-white">Edit</a>
+                                        @if ($customer['status_key'] === 'inactive')
+                                            <form method="POST" action="{{ route('admin.customers.unblock', $customer['code']) }}">
+                                                @csrf
+                                                <button type="submit" class="rounded-full border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700">Buka Blokir</button>
+                                            </form>
+                                        @else
+                                            <form method="POST" action="{{ route('admin.customers.block', $customer['code']) }}" data-confirm="Blokir {{ $customer['name'] }}? Nomor ini tidak bisa login/order sampai dibuka blokirnya." data-confirm-ok="Ya, blokir">
+                                                @csrf
+                                                <button type="submit" class="rounded-full border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">Blokir</button>
+                                            </form>
+                                        @endif
                                     </div>
                                 </td>
                             </tr>
@@ -165,9 +176,20 @@
                                 <dd class="text-right font-semibold {{ ($customer['unique_code_balance_value'] ?? 0) > 0 ? 'text-emerald-700' : 'text-stone-500' }}">{{ $customer['unique_code_balance'] }}</dd>
                             </div>
                         </dl>
-                        <div class="mt-3 flex gap-2">
+                        <div class="mt-3 flex flex-wrap gap-2">
                             <a href="{{ route('admin.customers.show', $customer['code']) }}" class="flex-1 rounded-full border border-stone-300 px-3 py-2 text-center text-xs font-medium text-stone-700">Detail</a>
                             <a href="{{ route('admin.customers.edit', $customer['code']) }}" class="flex-1 rounded-full bg-stone-900 px-3 py-2 text-center text-xs font-medium text-white">Edit</a>
+                            @if ($customer['status_key'] === 'inactive')
+                                <form method="POST" action="{{ route('admin.customers.unblock', $customer['code']) }}" class="flex-1">
+                                    @csrf
+                                    <button type="submit" class="w-full rounded-full border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700">Buka Blokir</button>
+                                </form>
+                            @else
+                                <form method="POST" action="{{ route('admin.customers.block', $customer['code']) }}" class="flex-1" data-confirm="Blokir {{ $customer['name'] }}? Nomor ini tidak bisa login/order sampai dibuka blokirnya." data-confirm-ok="Ya, blokir">
+                                    @csrf
+                                    <button type="submit" class="w-full rounded-full border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">Blokir</button>
+                                </form>
+                            @endif
                         </div>
                     </article>
                 @empty

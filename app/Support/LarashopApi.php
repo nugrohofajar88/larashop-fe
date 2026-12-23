@@ -369,6 +369,16 @@ class LarashopApi
         return $this->requestAsAdmin('POST', '/admin/customers/bulk-delete', ['json' => ['customer_codes' => $codes]])['data'] ?? [];
     }
 
+    public function blockAdminCustomer(int $id): void
+    {
+        $this->requestAsAdmin('POST', '/admin/customers/'.$id.'/block');
+    }
+
+    public function unblockAdminCustomer(int $id): void
+    {
+        $this->requestAsAdmin('POST', '/admin/customers/'.$id.'/unblock');
+    }
+
     public function adminOrders(array $params = []): array
     {
         return $this->requestAsAdmin('GET', '/admin/orders', ['query' => $params]);

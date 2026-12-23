@@ -12,6 +12,21 @@
                 <a href="{{ route('admin.customers.edit', $customer['code']) }}" class="rounded-2xl bg-stone-900 px-5 py-3 text-sm font-semibold text-white">
                     Edit customer
                 </a>
+                @if ($customer['status_key'] === 'inactive')
+                    <form method="POST" action="{{ route('admin.customers.unblock', $customer['code']) }}">
+                        @csrf
+                        <button type="submit" class="rounded-2xl border border-emerald-300 bg-emerald-50 px-5 py-3 text-sm font-semibold text-emerald-700 hover:bg-emerald-100">
+                            Buka blokir
+                        </button>
+                    </form>
+                @else
+                    <form method="POST" action="{{ route('admin.customers.block', $customer['code']) }}" data-confirm="Blokir {{ $customer['name'] }}? Nomor ini tidak bisa login/order sampai dibuka blokirnya." data-confirm-ok="Ya, blokir">
+                        @csrf
+                        <button type="submit" class="rounded-2xl border border-rose-300 bg-rose-50 px-5 py-3 text-sm font-semibold text-rose-700 hover:bg-rose-100">
+                            Blokir customer
+                        </button>
+                    </form>
+                @endif
                 <form method="POST" action="{{ route('admin.customers.destroy', $customer['code']) }}" data-confirm="Hapus customer {{ $customer['name'] }}? Tindakan ini permanen." data-confirm-ok="Ya, hapus">
                     @csrf
                     @method('DELETE')

@@ -687,6 +687,32 @@ class AdminController extends Controller
             ->with('success', 'Customer ' . ($customer['name'] ?? '') . ' berhasil dihapus.');
     }
 
+    public function blockCustomer(string $code): RedirectResponse
+    {
+        $customer = $this->findCustomerByCode($code);
+
+        try {
+            $this->api->blockAdminCustomer($customer['id']);
+        } catch (LarashopApiException $exception) {
+            return back()->with('error', $exception->getMessage());
+        }
+
+        return back()->with('success', 'Customer '.($customer['name'] ?? '').' diblokir - tidak bisa login/order sampai dibuka blokirnya.');
+    }
+
+    public function unblockCustomer(string $code): RedirectResponse
+    {
+        $customer = $this->findCustomerByCode($code);
+
+        try {
+            $this->api->unblockAdminCustomer($customer['id']);
+        } catch (LarashopApiException $exception) {
+            return back()->with('error', $exception->getMessage());
+        }
+
+        return back()->with('success', 'Blokir customer '.($customer['name'] ?? '').' sudah dibuka.');
+    }
+
     public function bulkDestroyCustomers(Request $request): RedirectResponse
     {
         $validated = $request->validate([

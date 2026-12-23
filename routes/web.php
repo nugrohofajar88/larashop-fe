@@ -93,6 +93,8 @@ Route::prefix('admin')->middleware('admin.session')->group(function (): void {
     Route::get('/customers/{code}/edit', [AdminController::class, 'editCustomer'])->name('admin.customers.edit');
     Route::put('/customers/{code}', [AdminController::class, 'updateCustomer'])->name('admin.customers.update');
     Route::delete('/customers/{code}', [AdminController::class, 'destroyCustomer'])->name('admin.customers.destroy');
+    Route::post('/customers/{code}/block', [AdminController::class, 'blockCustomer'])->name('admin.customers.block');
+    Route::post('/customers/{code}/unblock', [AdminController::class, 'unblockCustomer'])->name('admin.customers.unblock');
     Route::get('/products', [AdminController::class, 'products'])->name('admin.products.index');
     Route::get('/products/create', [AdminController::class, 'createProduct'])->name('admin.products.create');
     Route::post('/products', [AdminController::class, 'storeProduct'])->name('admin.products.store');
