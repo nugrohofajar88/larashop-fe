@@ -48,18 +48,30 @@
                 @endif
             </div>
 
-            {{-- Bulk hapus: checkbox pakai form="bulkDeleteForm" (di luar form) supaya tak bersarang. --}}
-            <form id="bulkDeleteForm" method="POST" action="{{ route('admin.customers.bulk-delete') }}"
-                  data-bulk-bar class="mt-4 hidden rounded-2xl border border-rose-200 bg-rose-50 p-4"
-                  data-confirm="Proses customer terpilih? Yang punya pesanan akan DINONAKTIFKAN, sisanya DIHAPUS permanen." data-confirm-ok="Ya, proses">
+            {{-- Bulk hapus & blokir: checkbox data-bulk-item TIDAK terikat form= -
+                 JS suntik customer_codes[] ke form yang disubmit (lihat script bawah),
+                 jadi 1 set checkbox bisa dipakai 2 aksi sekaligus. --}}
+            <form id="bulkBlockForm" method="POST" action="{{ route('admin.customers.bulk-block') }}" data-bulk-form
+                  data-confirm="Blokir customer terpilih? Mereka tidak bisa login/order sampai dibuka blokirnya." data-confirm-ok="Ya, blokir">
                 @csrf
+            </form>
+            <div data-bulk-bar class="mt-4 hidden rounded-2xl border border-rose-200 bg-rose-50 p-4">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <p class="text-sm text-rose-800"><b data-bulk-count>0</b> customer dipilih</p>
-                    <button type="submit" data-bulk-btn class="rounded-xl bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-40">
-                        Hapus / Nonaktifkan Terpilih
-                    </button>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="submit" form="bulkBlockForm" data-bulk-btn class="rounded-xl border border-rose-300 bg-white px-5 py-2.5 text-sm font-semibold text-rose-700 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-40">
+                            Blokir Terpilih
+                        </button>
+                        <button type="submit" form="bulkDeleteForm" data-bulk-btn class="rounded-xl bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-40">
+                            Hapus / Nonaktifkan Terpilih
+                        </button>
+                    </div>
                 </div>
                 <p class="mt-2 text-xs text-rose-700">Customer <b>tanpa pesanan</b> dihapus permanen; yang <b>punya pesanan</b> otomatis dinonaktifkan (riwayat dijaga).</p>
+            </div>
+            <form id="bulkDeleteForm" method="POST" action="{{ route('admin.customers.bulk-delete') }}" data-bulk-form
+                  data-confirm="Proses customer terpilih? Yang punya pesanan akan DINONAKTIFKAN, sisanya DIHAPUS permanen." data-confirm-ok="Ya, proses">
+                @csrf
             </form>
 
             {{-- Desktop: tabel --}}
@@ -82,7 +94,7 @@
                         @forelse ($customers as $customer)
                             <tr>
                                 <td class="px-3 py-4 align-top">
-                                    <input type="checkbox" name="customer_codes[]" value="{{ $customer['code'] }}" form="bulkDeleteForm" data-bulk-item class="h-4 w-4 rounded border-stone-300 text-rose-600">
+                                    <input type="checkbox" value="{{ $customer['code'] }}" data-bulk-item class="h-4 w-4 rounded border-stone-300 text-rose-600">
                                 </td>
                                 <td class="px-4 py-4 align-top">
                                     <p class="font-semibold text-stone-900">{{ $customer['name'] }}</p>
@@ -122,11 +134,6 @@
                                                 @csrf
                                                 <button type="submit" class="rounded-full border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700">Buka Blokir</button>
                                             </form>
-                                        @else
-                                            <form method="POST" action="{{ route('admin.customers.block', $customer['code']) }}" data-confirm="Blokir {{ $customer['name'] }}? Nomor ini tidak bisa login/order sampai dibuka blokirnya." data-confirm-ok="Ya, blokir">
-                                                @csrf
-                                                <button type="submit" class="rounded-full border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">Blokir</button>
-                                            </form>
                                         @endif
                                     </div>
                                 </td>
@@ -147,7 +154,7 @@
                     <article class="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
                         <div class="flex items-start justify-between gap-3">
                             <div class="flex min-w-0 items-start gap-2">
-                                <input type="checkbox" name="customer_codes[]" value="{{ $customer['code'] }}" form="bulkDeleteForm" data-bulk-item class="mt-1 h-4 w-4 rounded border-stone-300 text-rose-600">
+                                <input type="checkbox" value="{{ $customer['code'] }}" data-bulk-item class="mt-1 h-4 w-4 rounded border-stone-300 text-rose-600">
                                 <div class="min-w-0">
                                 <p class="font-semibold text-stone-900">{{ $customer['name'] }}</p>
                                 <p class="mt-0.5 text-xs uppercase tracking-[0.18em] text-stone-500">{{ $customer['code'] }}</p>
@@ -184,11 +191,6 @@
                                     @csrf
                                     <button type="submit" class="w-full rounded-full border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700">Buka Blokir</button>
                                 </form>
-                            @else
-                                <form method="POST" action="{{ route('admin.customers.block', $customer['code']) }}" class="flex-1" data-confirm="Blokir {{ $customer['name'] }}? Nomor ini tidak bisa login/order sampai dibuka blokirnya." data-confirm-ok="Ya, blokir">
-                                    @csrf
-                                    <button type="submit" class="w-full rounded-full border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">Blokir</button>
-                                </form>
                             @endif
                         </div>
                     </article>
@@ -199,21 +201,22 @@
         </section>
     </section>
 
-    {{-- Bulk hapus: hitung pilihan, tampilkan bar, select-all. Checkbox di luar form
-         (pakai atribut form=), jadi query ke document. Tiap customer punya 2 checkbox
-         (desktop+mobile) — hanya ambil yang terlihat supaya tak dobel. --}}
+    {{-- Bulk hapus & blokir: hitung pilihan, tampilkan bar, select-all. Checkbox
+         gak terikat form= apapun - saat salah satu form[data-bulk-form] disubmit,
+         suntik customer_codes[] sesuai checkbox yang lagi tercentang. Tiap customer
+         punya 2 checkbox (desktop+mobile) — hanya ambil yang terlihat supaya tak dobel. --}}
     <script>
         (function () {
             const bar = document.querySelector('[data-bulk-bar]');
             if (!bar) return;
             const count = bar.querySelector('[data-bulk-count]');
-            const btn = bar.querySelector('[data-bulk-btn]');
+            const buttons = bar.querySelectorAll('[data-bulk-btn]');
             const all = document.querySelector('[data-bulk-all]');
             const items = () => Array.from(document.querySelectorAll('[data-bulk-item]')).filter(c => c.offsetParent !== null);
             function refresh() {
                 const checked = items().filter(c => c.checked);
                 count.textContent = checked.length;
-                btn.disabled = checked.length === 0;
+                buttons.forEach(btn => { btn.disabled = checked.length === 0; });
                 bar.classList.toggle('hidden', checked.length === 0);
                 if (all) all.checked = items().length > 0 && checked.length === items().length;
             }
@@ -223,6 +226,20 @@
                 }
                 if (e.target.matches('[data-bulk-item]') || e.target.matches('[data-bulk-all]')) refresh();
             });
+            // Capture phase: jalan SEBELUM listener data-confirm (bubble) di layout admin,
+            // jadi input tersuntik sebelum modal konfirmasi ambil alih submit asli.
+            document.addEventListener('submit', function (e) {
+                const form = e.target;
+                if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-bulk-form')) return;
+                form.querySelectorAll('input[name="customer_codes[]"]').forEach(el => el.remove());
+                items().filter(c => c.checked).forEach(c => {
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = 'customer_codes[]';
+                    input.value = c.value;
+                    form.appendChild(input);
+                });
+            }, true);
             refresh();
         })();
     </script>

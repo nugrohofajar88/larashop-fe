@@ -713,6 +713,24 @@ class AdminController extends Controller
         return back()->with('success', 'Blokir customer '.($customer['name'] ?? '').' sudah dibuka.');
     }
 
+    public function bulkBlockCustomers(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'customer_codes' => ['required', 'array', 'min:1'],
+            'customer_codes.*' => ['string'],
+        ]);
+
+        try {
+            $this->api->bulkBlockAdminCustomers($validated['customer_codes']);
+        } catch (LarashopApiException $exception) {
+            return redirect()->route('admin.customers.index')
+                ->with('error', $exception->getMessage());
+        }
+
+        return redirect()->route('admin.customers.index')
+            ->with('success', count($validated['customer_codes']).' customer diblokir - tidak bisa login/order sampai dibuka blokirnya.');
+    }
+
     public function bulkDestroyCustomers(Request $request): RedirectResponse
     {
         $validated = $request->validate([

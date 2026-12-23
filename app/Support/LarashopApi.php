@@ -374,6 +374,11 @@ class LarashopApi
         $this->requestAsAdmin('POST', '/admin/customers/'.$id.'/block');
     }
 
+    public function bulkBlockAdminCustomers(array $codes): void
+    {
+        $this->requestAsAdmin('POST', '/admin/customers/bulk-block', ['json' => ['customer_codes' => $codes]]);
+    }
+
     public function unblockAdminCustomer(int $id): void
     {
         $this->requestAsAdmin('POST', '/admin/customers/'.$id.'/unblock');

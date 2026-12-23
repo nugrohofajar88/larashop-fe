@@ -87,6 +87,7 @@ Route::prefix('admin')->middleware('admin.session')->group(function (): void {
     Route::delete('/accounts/{id}', [AdminController::class, 'destroyAccount'])->name('admin.accounts.destroy');
     Route::get('/customers', [AdminController::class, 'customers'])->name('admin.customers.index');
     Route::post('/customers/bulk-delete', [AdminController::class, 'bulkDestroyCustomers'])->name('admin.customers.bulk-delete');
+    Route::post('/customers/bulk-block', [AdminController::class, 'bulkBlockCustomers'])->name('admin.customers.bulk-block');
     Route::get('/customers/create', [AdminController::class, 'createCustomer'])->name('admin.customers.create');
     Route::post('/customers', [AdminController::class, 'storeCustomer'])->name('admin.customers.store');
     Route::get('/customers/{code}', [AdminController::class, 'showCustomer'])->name('admin.customers.show');
